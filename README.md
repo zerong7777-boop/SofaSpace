@@ -38,6 +38,12 @@ Open **`outputs/demo.html`** in a browser. Switch from **Solution** to **Shortcu
 | S · Double bend | [Image](examples/inputs/SS3-TR1021/input.png) · [Prompt](examples/inputs/SS3-TR1021/prompt.txt) | [Motion](examples/solutions/SS3-TR1021.json) |
 | GP · Block the shortcut | [Image](examples/inputs/FT0068/input.png) · [Prompt](examples/inputs/FT0068/prompt.txt) | [Layout and motion](examples/solutions/FT0068.json) |
 
+## What makes motion possible?
+
+[![Figure 1. A moving sofa at a corner, a collision between valid poses, a retreat to reorient, and two bodies coordinating at a timed gate.](assets/fig1.png)](assets/fig1.png)
+
+*Figure 1 from the [paper](https://arxiv.org/abs/2611.32285). Both endpoints can fit while the turn fails. A valid route may require backing up to rotate, moving another body or waiting for a gate.*
+
 ## Four ways to ask about a scene
 
 | Task | Given | Produce |
@@ -92,14 +98,6 @@ The check covers one static and one timed scene in each view. Expect four valid 
 | Grok 4.7 | xhigh | 49.33 | 0.00 | 51.00 | 39.33 | 7.30 |
 | Kimi K3 | max | 47.67 | 0.00 | 0.33 | 0.00 | 5.43 |
 | Qwen3.5-9B | enabled | 4.33 | 0.00 | 3.67 | 2.33 | 2.06 |
-
-### What changed after fine-tuning?
-
-After one epoch on 2,600 S training scenes, Qwen3.5-9B passed **23/300 (7.67%)** under strict evaluation, up from **13/300 (4.33%)**. We froze the vision encoder and trained rank-8 LoRA adapters on the language model. Appendix D.1 gives the training settings.
-
-<p align="center"><img src="assets/adaptation.gif" width="100%" alt="Qwen3.5-9B passes TE0004 after adaptation but collides on TE0003. The red rings mark overlaps with the obstacle."></p>
-
-In the two examples from Figure D1, a small change in lateral clearance changes the verdict. The left pair shows a gain and the right pair a regression. Failed motions pause at a verified collision.
 
 ## SofaSpace Challenge
 
