@@ -2,23 +2,25 @@
 
 <h1>SofaSpace</h1>
 
-<strong>A Benchmark for Executable Visual Spatial Reasoning<br>in Continuous Motion and Environment Construction</strong>
+<p><strong>A Benchmark for Executable Visual&nbsp;Spatial&nbsp;Reasoning<br>in Continuous Motion and Environment&nbsp;Construction</strong></p>
 
 <p>Ze Rong &nbsp; · &nbsp; Kun Shi &nbsp; · &nbsp; Zhedong Zheng<br>University of Macau</p>
 
-<a href="https://arxiv.org/abs/2611.32285"><img src="assets/paper.svg" alt="Paper"></a>
-<a href="https://sofaspace-project.github.io/"><img src="assets/project.svg" alt="Project page"></a>
-<a href="https://huggingface.co/datasets/ZeRong7777/SofaSpace"><img src="assets/dataset.svg" alt="Dataset"></a>
-<a href="devkit/README.md"><img src="assets/evaluation.svg" alt="Evaluation guide"></a>
-<a href="https://www.codabench.org/competitions/18929/#/pages-tab"><img src="assets/challenge.svg" alt="Challenge"></a>
+<a href="https://arxiv.org/abs/2611.32285"><img src="assets/paper.svg" alt="Paper" width="84"></a>
+<a href="https://sofaspace-project.github.io/"><img src="assets/project.svg" alt="Project page" width="129"></a>
+<a href="https://huggingface.co/datasets/ZeRong7777/SofaSpace"><img src="assets/dataset.svg" alt="Dataset" width="99"></a>
+<a href="devkit/README.md"><img src="assets/evaluation.svg" alt="Evaluation guide" width="119"></a>
+<a href="https://www.codabench.org/competitions/18929/#/pages-tab"><img src="assets/challenge.svg" alt="Challenge" width="117"></a>
 
 </div>
 
-<p align="center"><img alt="Left, a rigid body turns through two bends and returns to its starting orientation. Right, a designed room forces a concave body to turn and clear posts." src="assets/teaser.gif" width="100%"></p>
+<a name="what-makes-motion-possible"></a>
 
-**Can a sofa fit at both ends of a hallway and still get stuck halfway?** On the left, the body starts and finishes at −45°, yet the route turns through +45° between the bends. On the right, the task is to design a room and plan a route that lets a concave body disengage from the posts.
+[![Figure 1. A moving sofa at a corner, a collision between valid poses, a retreat to reorient, and two bodies coordinating at a timed gate.](assets/fig1.png)](assets/fig1.png)
 
-SofaSpace checks the entire rigid body throughout the motion. The benchmark covers **3,000 scenes** with four task views and a separate **534-task SofaSpace-Hard** stress set. The public **v1.0.0** release includes training and development data for planning (S) and joint layout and motion generation (GP), a CPU evaluator and an offline replay tool.
+**Can a sofa fit at both ends of a hallway and still get stuck halfway?** The inside corner can catch the sofa as it turns. In the scenes above, getting through can require backing up to rotate, moving a second body or waiting for a gate.
+
+SofaSpace checks the full body throughout each motion. The benchmark covers **3,000 scenes** with four task views and **534 additional tasks** in SofaSpace-Hard. The public [v1.0.0 release](#data-and-evaluation) includes training and development data for S and GP, a CPU evaluator and an offline replay tool.
 
 ## Try two examples
 
@@ -38,13 +40,13 @@ Open **`outputs/demo.html`** in a browser. Switch from **Solution** to **Shortcu
 | S · Double bend | [Image](examples/inputs/SS3-TR1021/input.png) · [Prompt](examples/inputs/SS3-TR1021/prompt.txt) | [Motion](examples/solutions/SS3-TR1021.json) |
 | GP · Block the shortcut | [Image](examples/inputs/FT0068/input.png) · [Prompt](examples/inputs/FT0068/prompt.txt) | [Layout and motion](examples/solutions/FT0068.json) |
 
-## What makes motion possible?
-
-[![Figure 1. A moving sofa at a corner, a collision between valid poses, a retreat to reorient, and two bodies coordinating at a timed gate.](assets/fig1.png)](assets/fig1.png)
-
-*Figure 1 from the [paper](https://arxiv.org/abs/2611.32285). Both endpoints can fit while the turn fails. A valid route may require backing up to rotate, moving another body or waiting for a gate.*
-
 ## Four ways to ask about a scene
+
+<p align="center"><img alt="Left, a rigid body turns through two bends and returns to its starting orientation. Right, a designed room forces a concave body to turn and clear posts." src="assets/teaser.gif" width="100%"></p>
+
+**S · Plan a motion.** The body turns from −45° to +45° and back to −45° to clear the double bend.
+
+**GP · Design a room and a route.** The posts must fit into the body’s recesses at both ends of the route.
 
 | Task | Given | Produce |
 |---|---|---|
