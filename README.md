@@ -20,7 +20,9 @@
 
 **Can a sofa fit at both ends of a hallway and still get stuck halfway?** The inside corner can catch the sofa as it turns. In the scenes above, getting through can require backing up to rotate, moving a second body or waiting for a gate.
 
-SofaSpace checks the full body throughout each motion. The benchmark covers **3,000 scenes** with four task views and **534 additional tasks** in SofaSpace-Hard. The public [v1.0.0 release](#data-and-evaluation) includes training and development data for S and GP, a CPU evaluator and an offline replay tool.
+SofaSpace checks the full body throughout each motion. The benchmark covers **3,000 scenes** with four task views and **534 additional tasks** in SofaSpace-Hard.
+
+The [SofaSpace Challenge](#sofaspace-challenge) uses two of these views, **S** (plan a motion) and **GP** (design a layout and a motion). [Try both on CPU](#try-two-examples) · [Get the data](#data-and-evaluation) · [Fine-tune a model](training/README.md)
 
 ## Try two examples
 
@@ -67,7 +69,7 @@ A scene can combine several mechanisms. [Explore the motions one at a time](http
 
 ## Data and evaluation
 
-[Hugging Face · v1.0.0](https://huggingface.co/datasets/ZeRong7777/SofaSpace) hosts the archives. The download script verifies SHA-256 checksums against the pinned release. Choose `dev` for the evaluation walkthrough or `train` for training data.
+[Hugging Face · v1.0.0](https://huggingface.co/datasets/ZeRong7777/SofaSpace) provides the training and development splits for both challenge tasks. The download script verifies each archive against the pinned release.
 
 | View | Training tasks | Development tasks | Local evaluator |
 |---|---:|---:|---|
@@ -85,6 +87,10 @@ The check covers one static and one timed scene in each view. Expect four valid 
 **Keep inference separate from scoring.** Give the model the prompt and PNG for one view. The evaluator has exact development geometry, and a companion view may reveal a solution.
 
 [Run your own model](docs/inference.md) · [Understand the scores](devkit/README.md) · [Replay predictions](docs/replay.md)
+
+## Supervised fine-tuning
+
+Fine-tune Qwen3.5-9B on **S** or **GP** with one LoRA adapter per task. The [training guide](training/README.md) walks through a CPU check, GPU training and scoring a prediction on the development set. It also includes [configurations for all four benchmark views](training/README.md#benchmark-configurations).
 
 ## Results from the paper
 

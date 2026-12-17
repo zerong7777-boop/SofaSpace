@@ -1,0 +1,8 @@
+# Install the appropriate CUDA builds of torch and torchvision first.
+torch==2.10.0
+torchvision==0.25.0
+transformers==5.19.0
+peft==0.19.1
+accelerate==1.15.0
+pillow>=10
+PyYAML>=6.0

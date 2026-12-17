@@ -21,7 +21,7 @@ for task_id, prompt, png in iter_inputs("dev/SofaSpace_S_Dev100.zip"):
     break
 ```
 
-For training, run `python scripts/download.py train`. The archives include worked answers in `train/<id>/reference_answer.json`. The input loader skips those files. See the [dataset card](https://huggingface.co/datasets/ZeRong7777/SofaSpace) for archive structure and licensing.
+For training, run `python scripts/download.py train`. The archives include worked answers in `train/<id>/reference_answer.json`. The input loader skips those files. See the [dataset card](https://huggingface.co/datasets/ZeRong7777/SofaSpace) for archive structure and licensing. If you trained an adapter here, [run it directly on a development task](../training/README.md#score-a-development-prediction).
 
 ## Optional local VLM example
 

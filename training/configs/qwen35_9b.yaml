@@ -1,0 +1,11 @@
+model: Qwen/Qwen3.5-9B
+revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+system: Solve the visual rigid-body task from the image and public question. Return only the requested JSON answer.
+seed: 20261024
+gradient_accumulation: 8
+lr: 0.00002
+max_grad_norm: 1.0
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
