@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="135" height="34" viewBox="0 0 135 34">
+  <title>Evaluation</title>
+  <rect width="135" height="34" rx="7" fill="#006e65"/>
+  <path transform="translate(11 7) scale(.83)" d="M4 12l5 5L20 5 M4 4h6 M20 14v6H4" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="79.5" y="22" font-size="14" font-weight="600" text-anchor="middle" fill="white" font-family="Arial,sans-serif">Evaluation</text>
+</svg>

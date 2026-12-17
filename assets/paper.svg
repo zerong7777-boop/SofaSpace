@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="95" height="34" viewBox="0 0 95 34">
+  <title>Paper</title>
+  <rect width="95" height="34" rx="7" fill="#b34039"/>
+  <path transform="translate(11 7) scale(.83)" d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h6" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="59.5" y="22" font-size="14" font-weight="600" text-anchor="middle" fill="white" font-family="Arial,sans-serif">Paper</text>
+</svg>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SofaSpace · Motion replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f46;background:#f3f6f7;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1060px,93%);margin:4vh auto 3rem}
+header,nav,.controls,.line,.legend,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:26px}.brand{font-weight:800;font-size:24px;letter-spacing:-1px}
+.brand:before{display:inline-block;content:"";background:#00867d;width:21px;height:21px;margin-right:10px;vertical-align:-1px;clip-path:polygon(0 0,45% 0,45% 54%,100% 54%,100% 100%,0 100%)}
+.note,footer,.legend{font-size:13px;color:#546b7e}h1{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.4em 0 .75em;letter-spacing:-1.2px}
+.wrap{background:#fff;border:1px solid #d7e1e7;border-radius:22px;overflow:hidden;box-shadow:0 16px 50px #18375209}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 324px}
+.scene{display:grid;place-items:center;background:#e2eaef;min-height:380px;position:relative}
+svg{width:100%;height:100%;position:absolute;inset:0;max-height:100%}
+aside{padding:26px;min-width:0}
+nav{gap:6px;margin-bottom:22px}
+button,select{border-radius:9px;padding:10px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:#16334b;border:1px solid #d8e1e6;background:white}
+button:hover,select:hover{border-color:#438c9a;background:#f3fbfa}
+button.active,#play{background:#103450;color:white;border-color:#103450}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2677df;outline-offset:2px}
+#verdict{display:inline-block;color:#006858;background:#daf7ed;padding:4px 12px;border-radius:18px;font-size:14px;font-weight:700}
+#verdict.warn{color:#993927;background:#feede5}
+#message,.num{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#message{margin:10px 0 24px;font-size:15px}#jump{color:#a63624;border-color:#ecb4a8}
+.line{justify-content:space-between;gap:6px;padding:10px 0;border-top:1px solid #e6edf1;font-size:14px}
+#facts{margin:12px 0 0}
+small{font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:1.4px;color:#526e82}
+.controls{padding:16px 20px;border-top:1px solid #dce6ea}
+#play{min-width:90px}input{accent-color:#087c76;flex:1;min-width:80px;cursor:pointer}
+.legend{margin-top:24px}.legend b{display:inline-block;width:13px;height:11px;margin:0 6px 0 0;background:#5ed0bd;border:1.5px solid #00665e}
+.legend .goal{background:#dfebff;border:1.5px dashed #1969ce}
+.legend .wall{background:#d6e1e8;border-color:#698098}
+.legend .gate{background:#fbd77e;border-color:#ae6500}
+footer{margin-top:18px;justify-content:space-between}
+@media(max-width:750px){.stage{display:block}.scene{min-height:0;height:clamp(270px,74vw,410px)}aside{padding:20px}header{margin-bottom:14px}.controls{gap:8px;padding:14px}.controls input{order:-1;flex-basis:100%}nav{margin-bottom:12px}#message,.legend{margin:12px 0}.brand{font-size:22px}.note{font-size:12px}}
+</style>
+<main>
+<header><span class="brand">SofaSpace</span><span class="note">Motion replay &nbsp; / &nbsp; Offline</span></header>
+<small id="scope"></small>
+<h1 id="title"></h1>
+<div class="wrap">
+<div class="stage">
+<div class="scene"><svg id="board" role="img" aria-label="Floor plan, route and current rigid-body poses" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<aside>
+<nav id="cases" aria-label="Choose a scene"></nav>
+<nav id="variants" aria-label="Trajectory"></nav>
+<div role="status"><span id="verdict"></span><div id="message"></div></div>
+<button id="jump" hidden>Show overlap</button>
+<div id="facts"></div>
+<div class="legend"><span><b></b>Body</span><span><b class="goal"></b>Goal</span><span><b class="wall"></b>Wall</span><span id="gateKey"><b class="gate"></b>Closed gate</span></div>
+</aside></div>
+<div class="controls"><button id="play">Play</button><button id="reset">Reset</button>
+<input id="seek" aria-label="Route progress" type="range" min="0" max="10000" step="1" value="0">
+<span id="clock" class="num"></span>
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+</div>
+<footer><span>Verdicts come from the checker. A red ring marks a sampled overlap when one is found.</span><span>Drag the slider to inspect a turn.</span></footer>
+</main>
+<script type="application/json" id="data"><!--SCENES--></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), all=JSON.parse($('data').textContent);
+const ns="http://www.w3.org/2000/svg", board=$('board');
+function draw(tag,attrs,parent=board){
+  const el=document.createElementNS(ns,tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  parent.append(el);return el;
+}
+function polygon(g){
+  const rings=g.type==='Polygon'?g.coordinates:g.coordinates.flat();
+  return rings.map(r=>'M'+r.map(([x,y])=>x+','+y).join('L')+'Z').join(' ');
+}
+function move(el,p){el.setAttribute('transform','translate('+p[0]+' '+p[1]+') rotate('+p[2]+')')}
+function tabs(node,items,label){
+  node.replaceChildren();node.style.display=items.length>1?'flex':'none';
+  for (const s of items){
+    const b=document.createElement('button');b.textContent=label(s);b.onclick=()=>load(s);
+    const chosen=s===item;b.classList.toggle('active',chosen);b.setAttribute('aria-pressed',chosen);
+    node.append(b);
+  }
+}
+function fact(label,value){
+  const row=document.createElement('div');row.className='line';
+  const title=document.createElement('span'),val=document.createElement('strong');
+  title.textContent=label;val.textContent=value;val.className='num';row.append(title,val);$('facts').append(row);
+}
+let item,world,bodies,gates,ring,pos=0,active=false,last=0,mark=-1;
+function load(s){
+  item=s;pos=0;pause();
+  const task=s.view==='GP'?'Layout and motion generation':'Continuous motion planning';
+  $('scope').textContent=s.view+'   /   '+s.id;
+  $('title').textContent=task;
+  tabs($('cases'),all.filter(o=>o.title===s.title),o=>o.view+' · '+o.id);
+  tabs($('variants'),all.filter(o=>o.id===s.id),o=>o.title==='Worked solution'?'Solution':'Shortcut');
+  $('verdict').textContent=s.status.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+  $('verdict').className=s.status==='valid'?'':'warn';
+  $('message').textContent=s.message;
+  $('gateKey').hidden=!s.gates.length;
+  $('jump').hidden=!s.hit;
+  mark=s.hit?(s.hit.time-s.times[0])/(s.times.at(-1)-s.times[0]):-1;
+  board.replaceChildren();
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  function bounds(a){if(typeof a[0]==='number'){
+    x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1]);
+  }else for(const v of a)bounds(v)}
+  bounds(s.free.coordinates);bounds(s.frames);bounds(s.parts.map(b=>b.goal));
+  const pad=Math.max(1.15,.06*Math.max(x1-x0,y1-y0));
+  board.setAttribute('viewBox',[x0-pad,-y1-pad,x1-x0+2*pad,y1-y0+2*pad].join(' '));
+  world=draw('g',{transform:'scale(1 -1)'});
+  draw('path',{d:polygon(s.free),fill:'#fff','fill-rule':'evenodd',stroke:'#73889a','stroke-width':.11},world);
+  gates=s.gates.map(g=>draw('path',{d:polygon(g.polygon),'fill-rule':'evenodd','stroke-width':.09},world));
+  bodies=s.parts.map((b,i)=>{
+    const line=s.frames.map(f=>f[i].slice(0,2).join(',')).join(' ');
+    const fg=i?'#8242a5':'#006960';
+    draw('polyline',{points:line,fill:'none',stroke:fg,'stroke-dasharray':'.38 .25','stroke-width':.115,opacity:.75},world);
+    const points=b.vertices.map(p=>p.join(',')).join(' ');
+    const goal=draw('polygon',{points,fill:'#e7f0ff',stroke:'#2474da','stroke-width':.115,'stroke-dasharray':'.33 .16'},world);
+    move(goal,b.goal);
+    const obj=draw('polygon',{points,fill:i?'#d9b7ed':'#65d4be',stroke:fg,'stroke-width':.13,'stroke-linejoin':'round'},world);
+    return obj;
+  });
+  for(const body of bodies)world.append(body);
+  if(s.hit)ring=draw('circle',{cx:s.hit.xy[0],cy:s.hit.xy[1],r:.65,fill:'#f3523b33',stroke:'#db402d','stroke-width':.18},world);
+  refresh();
+}
+function refresh(){
+  const s=item,t=s.times[0]+pos*(s.times.at(-1)-s.times[0]);
+  let k=0;
+  while(k<s.times.length-2 && t>s.times[k+1])k++;
+  const u=(t-s.times[k])/(s.times[k+1]-s.times[k]);
+  $('facts').replaceChildren();fact('Segment',(k+1)+' / '+(s.times.length-1));
+  bodies.forEach((el,i)=>{
+    const q=s.frames[k][i].map((x,j)=>x+(s.frames[k+1][i][j]-x)*u);
+    move(el,q); fact('Body '+s.parts[i].name, q[0].toFixed(2)+', '+q[1].toFixed(2)+'  ·  '+q[2].toFixed(1)+'°');
+  });
+  gates.forEach((el,i)=>{
+    const open=s.gates[i].open_intervals.some(([a,b])=>a<=t&&t<=b);
+    el.setAttribute('stroke',open?'#be7900':'#ac6000');el.setAttribute('stroke-dasharray',open?'.18 .16':'none');
+    el.setAttribute('fill',open?'none':'#ffd377');fact('Gate '+(i+1),open?'Open':'Closed');
+  });
+  if(s.hit){
+    ring.setAttribute('visibility',Math.abs(pos-mark)<.0001?'visible':'hidden');
+    $('jump').textContent=s.hit.label+' · segment '+s.hit.segment;
+  }
+  $('clock').textContent=s.timed?t.toFixed(2)+' s':Math.round(pos*100)+'%';
+  $('seek').value=Math.round(pos*10000);
+}
+function pause(){active=false;$('play').textContent='Play'}
+function tick(now){
+  if(active){
+    const next=Math.min(1,pos+Math.min(80,now-last)*Number($('rate').value)/8500);
+    if(pos<mark && mark<=next){pos=mark;pause()}else pos=next;
+    if(pos===1)pause();
+    refresh();
+  }
+  last=now; requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(active)return pause();if(pos===1)pos=0;active=true;$('play').textContent='Pause'};
+$('reset').onclick=()=>{pause();pos=0;refresh()};
+$('jump').onclick=()=>{pause();pos=mark;refresh()};
+$('seek').oninput=e=>{pause();pos=e.target.value/10000;refresh()};
+load(all[0]);requestAnimationFrame(tick);
+</script>
+</html>

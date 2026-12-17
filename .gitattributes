@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.zip binary
+# Keep the bytes of the published v1.0.0 development kit.
+devkit/** -text
