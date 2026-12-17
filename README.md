@@ -25,7 +25,7 @@ SofaSpace checks the entire rigid body throughout the motion. The benchmark cove
 With Python 3.10+ in a fresh environment, run the following commands. The examples use the CPU and come with the repository.
 
 ```bash
-git clone https://github.com/SofaSpace-Project/SofaSpace.git
+git clone https://github.com/zerong7777-boop/SofaSpace.git
 cd SofaSpace
 python -m pip install -r requirements.txt
 python examples/demo.py
